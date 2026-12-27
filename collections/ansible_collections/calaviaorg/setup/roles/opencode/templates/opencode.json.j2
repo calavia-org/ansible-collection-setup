@@ -1,13 +1,25 @@
-{
-  "$schema": "https://opencode.ai/config.json"{% if opencode_engram_enable | bool %},
-  "mcp": {
-    "engram": {
-      "command": {{ opencode_engram_mcp_command | tojson }},
-      "enabled": {{ opencode_engram_mcp_enabled | lower }},
-      "type": "{{ opencode_engram_mcp_type }}"
-    }
-  }{% endif %}{% if opencode_opentmux_enable | bool %},
-  "plugin": [
-    "opentmux"
-  ]{% endif %}
-}
+{%- set _mcp = {} -%}
+{%- if opencode_engram_enable | bool -%}
+{%-   set _mcp = {
+        "engram": {
+          "command": opencode_engram_mcp_command,
+          "enabled": opencode_engram_mcp_enabled | bool,
+          "type": opencode_engram_mcp_type
+        }
+      } -%}
+{%- endif -%}
+{%- set _plugins = [] -%}
+{%- if opencode_opentmux_enable | bool -%}
+{%-   set _ = _plugins.append(opencode_opentmux_package) -%}
+{%- endif -%}
+{%- if opencode_omo_plugin_enable | bool -%}
+{%-   set _ = _plugins.append(opencode_omo_plugin) -%}
+{%- endif -%}
+{%- set _config = {"$schema": "https://opencode.ai/config.json"} -%}
+{%- if _mcp -%}
+{%-   set _ = _config.update({"mcp": _mcp}) -%}
+{%- endif -%}
+{%- if _plugins -%}
+{%-   set _ = _config.update({"plugin": _plugins}) -%}
+{%- endif -%}
+{{ _config | to_json(indent=2, sort_keys=False) }}

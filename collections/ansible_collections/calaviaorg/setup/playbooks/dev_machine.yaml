@@ -5,3 +5,4 @@
     - { role: calaviaorg.setup.nvim }
     - { role: calaviaorg.setup.tmux }
     - { role: calaviaorg.setup.opencode }
+    - { role: calaviaorg.setup.omo }

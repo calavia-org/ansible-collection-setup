@@ -1,0 +1,9 @@
+{{ {
+  "$schema": "https://raw.githubusercontent.com/code-yeongyu/oh-my-openagent/dev/assets/omo.schema.json",
+  "disabled_providers": omo_disabled_providers,
+  "[opencode]": {
+    "$schema": "https://raw.githubusercontent.com/code-yeongyu/oh-my-openagent/dev/assets/omo.schema.json",
+    "agents": omo_agent_fallbacks,
+    "categories": omo_category_fallbacks
+  }
+} | to_json(indent=2, sort_keys=False) }}

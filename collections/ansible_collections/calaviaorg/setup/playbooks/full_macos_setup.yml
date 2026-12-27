@@ -41,6 +41,8 @@
 
     - role: opencode
 
+    - role: omo
+
     - role: cli_tools
 
     - role: mise

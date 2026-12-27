@@ -1,0 +1,48 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: 'TEST: omo.jsonc exists'
+      ansible.builtin.stat:
+        path: '{{ ansible_env.HOME }}/.omo/omo.jsonc'
+      register: omo_jsonc
+
+    - name: 'Assert omo.jsonc deployed'
+      ansible.builtin.assert:
+        that: omo_jsonc.stat.exists
+
+    - name: 'TEST: settings.json exists'
+      ansible.builtin.stat:
+        path: '{{ ansible_env.HOME }}/.omo/agent/settings.json'
+      register: omo_settings
+
+    - name: 'Assert settings.json deployed'
+      ansible.builtin.assert:
+        that: omo_settings.stat.exists
+
+    - name: 'TEST: read omo.jsonc'
+      ansible.builtin.slurp:
+        src: '{{ ansible_env.HOME }}/.omo/omo.jsonc'
+      register: omo_jsonc_raw
+
+    - name: 'Assert disabled_providers filters github-copilot'
+      ansible.builtin.assert:
+        that: (omo_jsonc_raw.content | b64decode | from_json)['disabled_providers'] == ['github-copilot']
+
+    - name: 'Assert agent fallback chains render'
+      ansible.builtin.assert:
+        that:
+          - (omo_jsonc_raw.content | b64decode | from_json)['[opencode]']['agents']['sisyphus']['variant'] == 'low'
+          - (omo_jsonc_raw.content | b64decode | from_json)['[opencode]']['categories']['deep-low']['variant'] == 'medium'
+
+    - name: 'TEST: read settings.json'
+      ansible.builtin.slurp:
+        src: '{{ ansible_env.HOME }}/.omo/agent/settings.json'
+      register: omo_settings_raw
+
+    - name: 'Assert thinking levels render'
+      ansible.builtin.assert:
+        that:
+          - (omo_settings_raw.content | b64decode | from_json)['modelThinkingLevels']['opencode-go/minimax-m3'] == 'low'
+          - (omo_settings_raw.content | b64decode | from_json)['modelLastOnThinkingLevels']['opencode-go/minimax-m3'] == 'low'

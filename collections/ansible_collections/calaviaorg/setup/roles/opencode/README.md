@@ -27,6 +27,7 @@ Each plugin has an explicit enable toggle. When enabled, the role runs a dedicat
 |----------|---------|-------------|
 | `opencode_engram_enable` | `true` | Enable the Engram memory plugin |
 | `opencode_opentmux_enable` | `false` | Enable the OpenTmux tmux integration plugin |
+| `opencode_omo_plugin_enable` | `true` | Enable the Oh-My-OpenAgent (OMO) plugin |
 
 ### Engram Configuration
 
@@ -55,11 +56,26 @@ When `opencode_opentmux_enable` is `true`:
 
 OpenTmux is installed via `npm install -g opentmux`. The role also includes the `tmux` role to install and configure tmux as a dependency. By default, TPM is disabled since OpenTmux provides its own integration.
 
+### OMO Configuration
+
+When `opencode_omo_plugin_enable` is `true`:
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `opencode_omo_plugin` | `oh-my-openagent@latest` | OpenCode plugin spec (auto-installed by OpenCode) |
+
+The OMO plugin is listed in the `plugin` array of `opencode.json`. OpenCode
+auto-installs plugins from that array, so no separate npm/bun install task is
+required. OMO's own configuration (`~/.omo/omo.jsonc` and
+`~/.omo/agent/settings.json`) is managed by the dedicated `omo` role.
+
 ### Configuration
 
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `opencode_config_dir` | `~/.config/opencode` | OpenCode config directory |
+| `opencode_cli_config` | `{}` | Reserved CLI-specific overrides |
+| `opencode_tui_config` | `{}` | Reserved TUI-specific overrides |
 | `opencode_skip_configure` | `false` | Skip all plugin and config deployment |
 
 ## Dependencies
