@@ -60,3 +60,46 @@
           loop_control:
             label: '{{ item.0.path }} <- {{ item.1 }}'
           notify: 'Reload OMO config'
+
+    - name: 'Deploy organization-wide governance rules'
+      when: omo_sync_governance | bool
+      block:
+        - name: 'Clone or update org-standards'
+          ansible.builtin.git:
+            repo: '{{ omo_governance_repo }}'
+            dest: '{{ omo_governance_cache_dir }}'
+            version: '{{ omo_governance_version }}'
+            update: true
+            depth: 1
+
+        - name: 'Ensure governance config directory exists'
+          ansible.builtin.file:
+            path: '{{ omo_governance_config_dir }}'
+            state: directory
+            mode: '0755'
+
+        - name: 'Write canonical AGENTS.md to the neutral config home'
+          ansible.builtin.copy:
+            src: '{{ omo_governance_cache_dir }}/github-harness/AGENTS.md'
+            dest: '{{ omo_governance_config_dir }}/AGENTS.md'
+            remote_src: true
+            mode: '0644'
+
+        - name: 'Ensure harness config parent directories exist'
+          ansible.builtin.file:
+            path: '{{ ansible_env.HOME }}/{{ item.value | dirname }}'
+            state: directory
+            mode: '0755'
+          loop: '{{ omo_governance_targets | dict2items }}'
+          loop_control:
+            label: '{{ item.key }}'
+
+        - name: 'Symlink each harness global rules file to the canonical copy'
+          ansible.builtin.file:
+            src: '{{ omo_governance_config_dir }}/AGENTS.md'
+            dest: '{{ ansible_env.HOME }}/{{ item.value }}'
+            state: link
+            force: true
+          loop: '{{ omo_governance_targets | dict2items }}'
+          loop_control:
+            label: '{{ item.key }} -> {{ item.value }}'

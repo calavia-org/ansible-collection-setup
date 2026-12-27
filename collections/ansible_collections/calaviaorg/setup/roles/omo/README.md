@@ -54,6 +54,23 @@ leaving no dead hops in the chains.
 Set `omo_sync_payload: false` to exercise the role before the `agent-context`
 remote exists.
 
+### Governance rules
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `omo_governance_repo` | `https://github.com/calavia-org/org-standards.git` | Governance git remote |
+| `omo_governance_version` | `main` | Branch/tag to check out |
+| `omo_governance_cache_dir` | `~/.cache/org-standards` | Local clone location |
+| `omo_governance_config_dir` | `~/.config/calavia-org` | Neutral config home for the canonical `AGENTS.md` |
+| `omo_sync_governance` | `true` | Clone and deploy the governance rules |
+| `omo_governance_targets` | `{opencode: .config/opencode/AGENTS.md, claude: .claude/CLAUDE.md, codex: .codex/AGENTS.md}` | Per-harness symlink targets (relative to `$HOME`) |
+
+The role clones `org-standards`, writes `github-harness/AGENTS.md` to
+`omo_governance_config_dir/AGENTS.md`, and symlinks each harness's native global
+rules file to it. Harnesses auto-load their global file on every session, so the
+org-wide rules apply regardless of working directory — no relative `../AGENTS.md`
+paths.
+
 ### Fan-out targets
 
 `omo_context_targets` is a list of dicts:

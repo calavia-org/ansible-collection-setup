@@ -21,5 +21,6 @@ provisioner:
       all:
         omo_skip_configure: false
         omo_sync_payload: false
+        omo_sync_governance: false
 verifier:
   name: ansible

@@ -38,6 +38,24 @@ omo_skip_configure: false
 # OMO CLI binary used by the reload handler (overridable, e.g. ~/.local/bin/omo)
 omo_bin: omo
 
+# Organization-wide governance rules (AGENTS.md). Developed in org-standards,
+# deployed here to the neutral config home, then symlinked into each harness's
+# native global rules file so every harness auto-loads the rules on every
+# session — no relative ../AGENTS.md paths.
+omo_governance_repo: 'https://github.com/calavia-org/org-standards.git'
+omo_governance_version: main
+omo_governance_cache_dir: '{{ ansible_env.HOME }}/.cache/org-standards'
+omo_governance_config_dir: '{{ ansible_env.HOME }}/.config/calavia-org'
+omo_sync_governance: true
+
+# Each entry is a symlink target for the canonical AGENTS.md, keyed by harness.
+# The path is relative to $HOME; the role ensures the parent dir exists and
+# symlinks it to omo_governance_config_dir/AGENTS.md.
+omo_governance_targets:
+  opencode: '.config/opencode/AGENTS.md'
+  claude: '.claude/CLAUDE.md'
+  codex: '.codex/AGENTS.md'
+
 # Delegation fallback chains rendered into omo.jsonc. `github-copilot/*` entries
 # are intentionally absent: `omo_disabled_providers` already filters them and a
 # dead hop would waste a retry slot.
