@@ -29,9 +29,19 @@ omo_payload_subdirs:
 # directory. `path` is required; the optional `subdir` restricts the sync to a
 # single payload subdir and copies its contents directly into `path` (flat).
 # Without `subdir`, all four payload subdirs are copied under `path/<name>/`.
+#
+# This is how org-wide content — including SKILLS and commands — is deployed to
+# every machine: agent-context is the single source, the omo role fans each
+# subdir into the harness's native config location. Add one entry per harness.
 omo_context_targets:
   - path: '{{ ansible_env.HOME }}/.config/opencode/context'
     subdir: context
+  - path: '{{ ansible_env.HOME }}/.config/opencode/skills'
+    subdir: skills
+  - path: '{{ ansible_env.HOME }}/.config/opencode/command'
+    subdir: commands
+  - path: '{{ ansible_env.HOME }}/.config/opencode/agent'
+    subdir: agents
 
 omo_skip_configure: false
 

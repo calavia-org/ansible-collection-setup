@@ -80,17 +80,20 @@ paths.
   contents directly into `path` (flat). When omitted, all four `omo_payload_subdirs`
   are copied under `path/<name>/`.
 
-The default maps the `context` payload into OpenCode's context directory. To fan
-out the remaining subdirs (or other harnesses), add entries such as:
+The default fans out all four payload subdirs — `context`, `skills`, `commands`,
+and `agents` — into OpenCode's config directory. This is how org-wide **skills**
+reach every machine: `agent-context` is the single source, and each subdir is
+copied into the harness's native location. To fan out to other harnesses, add
+entries such as:
 
 ```yaml
 omo_context_targets:
   - path: '{{ ansible_env.HOME }}/.config/opencode/context'
     subdir: context
-  - path: '{{ ansible_env.HOME }}/.config/opencode/command'
-    subdir: commands
   - path: '{{ ansible_env.HOME }}/.config/opencode/skills'
     subdir: skills
+  - path: '{{ ansible_env.HOME }}/.config/opencode/command'
+    subdir: commands
   - path: '{{ ansible_env.HOME }}/.config/opencode/agent'
     subdir: agents
 ```
