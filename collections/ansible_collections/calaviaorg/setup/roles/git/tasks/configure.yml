@@ -45,4 +45,5 @@
           HostName {{ git_bot_ssh_hostname }}
           User {{ git_bot_ssh_user }}
           IdentitiesOnly yes
+          IdentityAgent none
           IdentityFile {{ git_bot_ssh_identityfile }}

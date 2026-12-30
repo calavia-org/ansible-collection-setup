@@ -124,7 +124,9 @@ When `git_bot_enable: true`, the role:
    a `url insteadOf` rewrite routing `github.com` remotes to the `github.com-bot`
    alias within that directory.
 3. Writes a marked `Host github.com-bot` block into `git_bot_ssh_config`, so pushes
-   from the scoped directory use the bot key.
+   from the scoped directory use the bot key. The block sets `IdentitiesOnly yes`
+   and `IdentityAgent none` so a cached human key in the macOS keychain/ssh-agent
+   does not take precedence over the bot key.
 
 The bot key itself is **not** created by this role (it is a secret); generate it
 once and place it at `git_bot_ssh_identityfile` before enabling.
