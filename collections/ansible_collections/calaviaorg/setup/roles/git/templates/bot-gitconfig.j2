@@ -1,0 +1,10 @@
+# {{ ansible_managed }}
+# Bot identity — applied only to repos under the gitdir selected by the
+# conditional include in the main gitconfig. See `git help config`.
+
+[user]
+	name = {{ git_bot_name }}
+	email = {{ git_bot_email }}
+
+[url "{{ git_bot_ssh_user }}@{{ git_bot_ssh_host }}:"]
+	insteadOf = {{ git_bot_ssh_user }}@{{ git_bot_ssh_hostname }}:

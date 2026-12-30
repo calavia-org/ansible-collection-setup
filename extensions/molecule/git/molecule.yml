@@ -21,5 +21,15 @@ provisioner:
         git_privilege_escalation: false
         git_user_name: 'Molecule Test'
         git_user_email: 'molecule@test.local'
+        git_bot_enable: true
+        git_bot_name: 'Molecule Bot'
+        git_bot_email: 'bot@test.local'
+        git_bot_gitdir: '~/Development/Github/'
+        git_bot_include: '~/.gitconfig.calavia-bot'
+        git_bot_ssh_host: 'github.com-bot'
+        git_bot_ssh_hostname: 'github.com'
+        git_bot_ssh_user: 'git'
+        git_bot_ssh_identityfile: '~/.ssh/opencode_bot'
+        git_bot_ssh_config: '~/.ssh/config'
 verifier:
   name: ansible
