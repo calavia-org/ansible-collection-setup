@@ -48,8 +48,8 @@ leaving no dead hops in the chains.
 | `omo_payload_version` | `main` | Branch/tag to check out |
 | `omo_payload_cache_dir` | `~/.cache/agent-context` | Local clone location |
 | `omo_sync_payload` | `true` | Clone and fan out the payload |
-| `omo_payload_subdirs` | `[context, commands, skills, agents]` | Payload dirs to fan out |
-| `omo_context_targets` | `[{path: ~/.config/opencode/context, subdir: context}]` | Fan-out destinations |
+| `omo_payload_subdirs` | `[commands, skills, agents]` | Payload dirs to fan out |
+| `omo_context_targets` | `[{path: ~/.config/opencode/skills, subdir: skills}, ...]` | Fan-out destinations |
 
 Set `omo_sync_payload: false` to exercise the role before the `agent-context`
 remote exists.
@@ -77,19 +77,16 @@ paths.
 
 - `path` (required): destination directory.
 - `subdir` (optional): restrict the sync to a single payload subdir, copying its
-  contents directly into `path` (flat). When omitted, all four `omo_payload_subdirs`
+  contents directly into `path` (flat). When omitted, all `omo_payload_subdirs`
   are copied under `path/<name>/`.
 
-The default fans out all four payload subdirs — `context`, `skills`, `commands`,
-and `agents` — into OpenCode's config directory. This is how org-wide **skills**
-reach every machine: `agent-context` is the single source, and each subdir is
-copied into the harness's native location. To fan out to other harnesses, add
-entries such as:
+The default fans out `skills`, `commands`, and `agents` into OpenCode's config
+directory. This is how org-wide **skills** reach every machine: `agent-context`
+is the single source, and each subdir is copied into the harness's native
+location. To fan out to other harnesses, add entries such as:
 
 ```yaml
 omo_context_targets:
-  - path: '{{ ansible_env.HOME }}/.config/opencode/context'
-    subdir: context
   - path: '{{ ansible_env.HOME }}/.config/opencode/skills'
     subdir: skills
   - path: '{{ ansible_env.HOME }}/.config/opencode/command'

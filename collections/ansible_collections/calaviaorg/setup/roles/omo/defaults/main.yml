@@ -14,13 +14,12 @@ omo_thinking_levels:
 omo_last_on_thinking_levels:
   'opencode-go/minimax-m3': low
 
-# Shared agent-context git payload (cross-harness context, commands, skills, agents)
+# Shared agent-context git payload (cross-harness commands, skills, agents)
 omo_payload_repo: 'https://github.com/calavia-org/agent-context.git'
 omo_payload_version: main
 omo_payload_cache_dir: '{{ ansible_env.HOME }}/.cache/agent-context'
 omo_sync_payload: true
 omo_payload_subdirs:
-  - context
   - commands
   - skills
   - agents
@@ -28,14 +27,12 @@ omo_payload_subdirs:
 # Fan-out destinations. Each entry maps payload content into a harness config
 # directory. `path` is required; the optional `subdir` restricts the sync to a
 # single payload subdir and copies its contents directly into `path` (flat).
-# Without `subdir`, all four payload subdirs are copied under `path/<name>/`.
+# Without `subdir`, all payload subdirs are copied under `path/<name>/`.
 #
 # This is how org-wide content — including SKILLS and commands — is deployed to
 # every machine: agent-context is the single source, the omo role fans each
 # subdir into the harness's native config location. Add one entry per harness.
 omo_context_targets:
-  - path: '{{ ansible_env.HOME }}/.config/opencode/context'
-    subdir: context
   - path: '{{ ansible_env.HOME }}/.config/opencode/skills'
     subdir: skills
   - path: '{{ ansible_env.HOME }}/.config/opencode/command'
