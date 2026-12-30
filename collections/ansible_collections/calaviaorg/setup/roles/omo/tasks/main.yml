@@ -14,18 +14,40 @@
         state: directory
         mode: '0755'
 
-    - name: 'Deploy omo.jsonc'
+    - name: 'Read existing omo.jsonc'
+      ansible.builtin.slurp:
+        src: '{{ omo_config_dir }}/omo.jsonc'
+      register: omo_jsonc_existing
+      failed_when: false
+
+    - name: 'Deploy omo.jsonc (preserving runtime_fallback/_migrations)'
       ansible.builtin.template:
         src: omo.jsonc.j2
         dest: '{{ omo_config_dir }}/omo.jsonc'
         mode: '0644'
+      vars:
+        omo_existing_jsonc: >-
+          {{ (omo_jsonc_existing.content | b64decode | from_json)
+             if (omo_jsonc_existing.content | default('') | length > 0)
+             else {} }}
       notify: 'Reload OMO config'
 
-    - name: 'Deploy OMO agent settings'
+    - name: 'Read existing OMO agent settings'
+      ansible.builtin.slurp:
+        src: '{{ omo_config_dir }}/agent/settings.json'
+      register: omo_settings_existing
+      failed_when: false
+
+    - name: 'Deploy OMO agent settings (preserving OMO-managed keys)'
       ansible.builtin.template:
         src: settings.json.j2
         dest: '{{ omo_config_dir }}/agent/settings.json'
         mode: '0644'
+      vars:
+        omo_existing_settings: >-
+          {{ (omo_settings_existing.content | b64decode | from_json)
+             if (omo_settings_existing.content | default('') | length > 0)
+             else {} }}
       notify: 'Reload OMO config'
 
     - name: 'Sync agent-context payload'

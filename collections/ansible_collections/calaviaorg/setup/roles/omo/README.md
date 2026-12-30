@@ -108,12 +108,13 @@ be stopped.
 
 ## Notes
 
-`~/.omo/agent/settings.json` is rendered with only `modelThinkingLevels` and
-`modelLastOnThinkingLevels`; OMO manages the rest of that file (changelog/tips
-state, default provider/model). `runtime_fallback` and `_migrations` from a
-hand-maintained `omo.jsonc` are intentionally not templated: runtime fallback is
-separate from the delegation chains, and migration markers must be re-derived by
-OMO on a fresh install rather than hardcoded.
+Both config files are deployed **merge-preserving**: the role reads any existing
+file and overlays only the keys it manages. `~/.omo/agent/settings.json` gains
+`modelThinkingLevels`/`modelLastOnThinkingLevels` while OMO-managed keys
+(`changelogSeen`, `tipsHistory`, `defaultProvider`, `defaultModel`) are left
+intact. `~/.omo/omo.jsonc` gains `disabled_providers` + `[opencode]` delegation
+chains while `runtime_fallback` and `_migrations` are preserved. On a fresh
+install (no existing file) the overlay starts from `{}`.
 
 ## Example Playbook
 
