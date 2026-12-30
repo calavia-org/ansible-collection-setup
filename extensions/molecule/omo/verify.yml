@@ -28,13 +28,16 @@
 
     - name: 'Assert disabled_providers filters github-copilot'
       ansible.builtin.assert:
-        that: (omo_jsonc_raw.content | b64decode | from_json)['disabled_providers'] == ['github-copilot']
+        that: (omo_jsonc_raw.content | b64decode | from_json)['[opencode]']['disabled_providers'] == ['github-copilot']
 
     - name: 'Assert agent fallback chains render'
       ansible.builtin.assert:
         that:
           - (omo_jsonc_raw.content | b64decode | from_json)['[opencode]']['agents']['sisyphus']['variant'] == 'low'
           - (omo_jsonc_raw.content | b64decode | from_json)['[opencode]']['categories']['deep-low']['variant'] == 'medium'
+          - (omo_jsonc_raw.content | b64decode | from_json)['[opencode]']['agents']['explore']['model'] == 'opencode-go/muse-spark-1.3-contributor'
+          - (omo_jsonc_raw.content | b64decode | from_json)['[opencode]']['agents']['atlas']['model'] == 'opencode-go/kimi-k3'
+          - (omo_jsonc_raw.content | b64decode | from_json)['[opencode]']['agents']['atlas']['fallback_models'][1]['model'] == 'opencode/big-pickle'
 
     - name: 'TEST: read settings.json'
       ansible.builtin.slurp:

@@ -1,8 +1,8 @@
-{{ omo_existing_jsonc | combine({
+{{ (omo_existing_jsonc | dict2items | rejectattr('key', 'equalto', 'disabled_providers') | items2dict) | combine({
   '$schema': 'https://raw.githubusercontent.com/code-yeongyu/oh-my-openagent/dev/assets/omo.schema.json',
-  'disabled_providers': omo_disabled_providers,
   '[opencode]': {
     '$schema': 'https://raw.githubusercontent.com/code-yeongyu/oh-my-openagent/dev/assets/omo.schema.json',
+    'disabled_providers': omo_disabled_providers,
     'agents': omo_agent_fallbacks,
     'categories': omo_category_fallbacks
   }
