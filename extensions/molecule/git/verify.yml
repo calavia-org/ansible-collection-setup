@@ -65,3 +65,55 @@
     - name: 'Assert config loads cleanly'
       ansible.builtin.assert:
         that: git_cfg_list.rc == 0
+
+    - name: 'TEST: main gitconfig has conditional bot include'
+      ansible.builtin.command: git config --file {{ ansible_env.HOME }}/.gitconfig --get-regexp 'includeIf.gitdir'
+      changed_when: false
+      register: git_bot_include
+
+    - name: 'Assert includeIf gitdir path set correctly'
+      ansible.builtin.assert:
+        that:
+          - git_bot_include.rc == 0
+          - "'~/Development/Github/' in git_bot_include.stdout"
+
+    - name: 'TEST: bot identity file exists'
+      ansible.builtin.stat:
+        path: '{{ ansible_env.HOME }}/.gitconfig.calavia-bot'
+      register: git_bot_cfg
+
+    - name: 'Assert bot identity config deployed'
+      ansible.builtin.assert:
+        that: git_bot_cfg.stat.exists
+
+    - name: 'TEST: bot identity file has bot user.name'
+      ansible.builtin.command: git config --file {{ ansible_env.HOME }}/.gitconfig.calavia-bot user.name
+      changed_when: false
+      register: git_bot_name_actual
+
+    - name: 'Assert bot user.name matches'
+      ansible.builtin.assert:
+        that: git_bot_name_actual.stdout == 'Molecule Bot'
+
+    - name: 'TEST: bot identity rewrites github.com remotes to host alias'
+      ansible.builtin.command: git config --file {{ ansible_env.HOME }}/.gitconfig.calavia-bot --get-regexp 'url.*insteadOf'
+      changed_when: false
+      register: git_bot_url
+
+    - name: 'Assert url insteadOf rewrite present'
+      ansible.builtin.assert:
+        that:
+          - git_bot_url.rc == 0
+          - "'github.com-bot' in git_bot_url.stdout"
+
+    - name: 'TEST: ssh config has bot host alias'
+      ansible.builtin.command: grep -A4 'Host github.com-bot' {{ ansible_env.HOME }}/.ssh/config
+      changed_when: false
+      register: git_bot_ssh
+
+    - name: 'Assert ssh host alias block present'
+      ansible.builtin.assert:
+        that:
+          - git_bot_ssh.rc == 0
+          - "'HostName github.com' in git_bot_ssh.stdout"
+          - "'opencode_bot' in git_bot_ssh.stdout"

@@ -100,6 +100,37 @@ git_config_protocol_map:
 |----------|---------|-------------|
 | `git_include_config` | `''` | Path to an additional gitconfig to include |
 
+### Bot Identity
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `git_bot_enable` | `false` | Enable a scoped bot identity + ssh alias |
+| `git_bot_name` | `opencode-bot-calavia-org` | Author name for bot commits |
+| `git_bot_email` | `279512509+opencode-bot-calavia-org@users.noreply.github.com` | Author email for bot commits |
+| `git_bot_gitdir` | `~/Development/Github/` | Directory scope for the conditional include (trailing slash = recursive) |
+| `git_bot_include` | `~/.gitconfig.calavia-bot` | Bot identity file (deployed by the role) |
+| `git_bot_ssh_host` | `github.com-bot` | SSH host alias used for bot remotes |
+| `git_bot_ssh_hostname` | `github.com` | Real host behind the alias |
+| `git_bot_ssh_user` | `git` | SSH user |
+| `git_bot_ssh_identityfile` | `~/.ssh/opencode_bot` | Bot SSH key (must already exist) |
+| `git_bot_ssh_config` | `~/.ssh/config` | SSH config file to update |
+
+When `git_bot_enable: true`, the role:
+
+1. Adds an `[includeIf "gitdir:..."]` section to the main gitconfig, so any repo
+   under `git_bot_gitdir` picks up the bot identity **while the human identity
+   stays in effect everywhere else**.
+2. Deploys the bot identity file (`git_bot_include`) with the bot `user` block and
+   a `url insteadOf` rewrite routing `github.com` remotes to the `github.com-bot`
+   alias within that directory.
+3. Writes a marked `Host github.com-bot` block into `git_bot_ssh_config`, so pushes
+   from the scoped directory use the bot key. The block sets `IdentitiesOnly yes`
+   and `IdentityAgent none` so a cached human key in the macOS keychain/ssh-agent
+   does not take precedence over the bot key.
+
+The bot key itself is **not** created by this role (it is a secret); generate it
+once and place it at `git_bot_ssh_identityfile` before enabling.
+
 ## Dependencies
 
 None.

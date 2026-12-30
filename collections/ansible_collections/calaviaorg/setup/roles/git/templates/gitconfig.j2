@@ -55,3 +55,8 @@
 [include]
 	path = {{ git_include_config }}
 {% endif %}
+
+{% if git_bot_enable %}
+[includeIf "gitdir:{{ git_bot_gitdir }}"]
+	path = {{ git_bot_include }}
+{% endif %}

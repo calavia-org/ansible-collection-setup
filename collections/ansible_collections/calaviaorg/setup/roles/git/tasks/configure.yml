@@ -18,3 +18,32 @@
     src: gitconfig.j2
     dest: '{{ git_target_cfg }}'
     mode: '0644'
+
+- name: 'Deploy bot git identity'
+  when: git_bot_enable | bool
+  ansible.builtin.template:
+    src: bot-gitconfig.j2
+    dest: '{{ git_bot_include }}'
+    mode: '0644'
+
+- name: 'Ensure ssh config directory exists'
+  when: git_bot_enable | bool
+  ansible.builtin.file:
+    path: '{{ git_bot_ssh_config | dirname }}'
+    state: directory
+    mode: '0700'
+
+- name: 'Deploy bot ssh host alias'
+  when: git_bot_enable | bool
+  ansible.builtin.blockinfile:
+    path: '{{ git_bot_ssh_config }}'
+    create: true
+    mode: '0600'
+    marker: '# {mark} ANSIBLE MANAGED — bot git alias'
+    block: |
+      Host {{ git_bot_ssh_host }}
+          HostName {{ git_bot_ssh_hostname }}
+          User {{ git_bot_ssh_user }}
+          IdentitiesOnly yes
+          IdentityAgent none
+          IdentityFile {{ git_bot_ssh_identityfile }}

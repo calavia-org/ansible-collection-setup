@@ -48,3 +48,23 @@ git_gpg_sign: false
 git_gpg_key: ''
 git_include_config: ''
 git_skip_configure: false
+
+# Optional bot identity, applied via a conditional include scoped to
+# `git_bot_gitdir`. Agent-authored work under that directory is committed as the
+# bot, while the human's global identity (git_user_name / git_user_email) stays
+# in effect everywhere else. The gitdir pattern is passed to git verbatim — a
+# trailing slash matches recursively (see `git help config` "conditional includes").
+git_bot_enable: false
+git_bot_name: 'opencode-bot-calavia-org'
+git_bot_email: '279512509+opencode-bot-calavia-org@users.noreply.github.com'
+git_bot_gitdir: '~/Development/Github/'
+git_bot_include: '~/.gitconfig.calavia-bot'
+
+# SSH host alias so pushes to the bot's remotes use the bot key, leaving the
+# human's own `github.com` entry untouched. Written as a marked block into the
+# user's ssh config; the key itself must already exist at git_bot_ssh_identityfile.
+git_bot_ssh_host: github.com-bot
+git_bot_ssh_hostname: github.com
+git_bot_ssh_user: git
+git_bot_ssh_identityfile: '~/.ssh/opencode_bot'
+git_bot_ssh_config: '~/.ssh/config'
