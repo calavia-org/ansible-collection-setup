@@ -50,13 +50,16 @@ When `opencode_github_mcp_enable` is `true`, the role configures `github_bot` an
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `opencode_github_mcp_enable` | `true` | Configure GitHub MCP servers |
+| `opencode_github_mcp_enable` | `true` | Configure GitHub MCP servers and shell env loading |
 | `opencode_github_mcp_url` | `https://api.githubcopilot.com/mcp/` | Remote GitHub Copilot MCP endpoint |
 | `opencode_github_mcp_oauth` | `false` | Enable OAuth instead of bearer token headers |
 | `opencode_github_bot_token_env` | `OPENCODE_BOT_TOKEN` | Env var name for the bot token |
 | `opencode_github_human_token_env` | `HUMAN_TOKEN` | Env var name for the human token |
+| `opencode_env_file` | `{{ opencode_config_dir }}/.env` | Local secret file (mode 0600, never managed by this role) |
+| `opencode_env_shell_rc` | `~/.zshrc` | Shell rc file that exports `opencode_env_file` |
+| `opencode_env_shell_source_enable` | `true` | Add the managed shell rc export block |
 
-Token values are read from OpenCode's own process environment via `{env:VAR}` substitution; this role does not modify shell rc files or store secrets. OpenCode 2 loads `oh-my-openagent` as a notice-only plugin, so `opencode_version` is pinned to `1.19.6`.
+OpenCode's released binary sets `autoloadDotenv: false`, so `{env:VAR}` in `opencode.json` is substituted from `process.env` only. The role adds an idempotent shell rc block that sources `opencode_env_file` before OpenCode starts; token values are never committed. OpenCode 2 loads `oh-my-openagent` as a notice-only plugin, so `opencode_version` is pinned to `1.19.6` until OpenCode 2 / OMO compatibility lands.
 
 ### OpenTmux Configuration
 
