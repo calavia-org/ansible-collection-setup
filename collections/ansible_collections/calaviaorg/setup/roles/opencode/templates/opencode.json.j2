@@ -1,12 +1,34 @@
 {%- set _mcp = {} -%}
 {%- if opencode_engram_enable | bool -%}
-{%-   set _mcp = {
+{%-   set _ = _mcp.update({
         "engram": {
           "command": opencode_engram_mcp_command,
           "enabled": opencode_engram_mcp_enabled | bool,
           "type": opencode_engram_mcp_type
         }
-      } -%}
+      }) -%}
+{%- endif -%}
+{%- if opencode_github_mcp_enable | bool -%}
+{%-   set _ = _mcp.update({
+        "github_bot": {
+          "type": "remote",
+          "url": opencode_github_mcp_url,
+          "enabled": true,
+          "oauth": opencode_github_mcp_oauth | bool,
+          "headers": {
+            "Authorization": "Bearer {env:" ~ opencode_github_bot_token_env ~ "}"
+          }
+        },
+        "github_human": {
+          "type": "remote",
+          "url": opencode_github_mcp_url,
+          "enabled": true,
+          "oauth": opencode_github_mcp_oauth | bool,
+          "headers": {
+            "Authorization": "Bearer {env:" ~ opencode_github_human_token_env ~ "}"
+          }
+        }
+      }) -%}
 {%- endif -%}
 {%- set _plugins = [] -%}
 {%- if opencode_opentmux_enable | bool -%}
@@ -21,5 +43,8 @@
 {%- endif -%}
 {%- if _plugins -%}
 {%-   set _ = _config.update({"plugin": _plugins}) -%}
+{%- endif -%}
+{%- if opencode_github_mcp_enable | bool -%}
+{%-   set _ = _config.update({"permission": {"bash": {"gh *": "deny", "gh": "deny"}}}) -%}
 {%- endif -%}
 {{ _config | to_json(indent=2, sort_keys=False) }}

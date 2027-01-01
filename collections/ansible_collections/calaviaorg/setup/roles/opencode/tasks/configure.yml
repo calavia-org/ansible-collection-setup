@@ -1,6 +1,28 @@
 ---
+- name: 'Ensure OpenCode config directory exists'
+  ansible.builtin.file:
+    path: '{{ opencode_config_dir }}'
+    state: directory
+    mode: '0755'
+
 - name: 'Deploy opencode.json'
   ansible.builtin.template:
     src: opencode.json.j2
     dest: '{{ opencode_config_dir }}/opencode.json'
     mode: '0644'
+
+- name: 'Export OpenCode MCP credentials from local .env'
+  ansible.builtin.blockinfile:
+    path: '{{ opencode_env_shell_rc }}'
+    marker: '# {mark} ANSIBLE MANAGED BLOCK - opencode env'
+    block: |
+      if [[ -f "{{ opencode_env_file }}" ]]; then
+        set -a
+        source "{{ opencode_env_file }}"
+        set +a
+      fi
+    create: true
+    mode: '0644'
+  when:
+    - opencode_github_mcp_enable | bool
+    - opencode_env_shell_source_enable | bool

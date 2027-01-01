@@ -16,6 +16,20 @@ opencode_engram_mcp_command: ["engram", "mcp", "--tools=agent"]
 opencode_engram_mcp_enabled: true
 opencode_engram_mcp_type: local
 
+# Token values stay in opencode_env_file (never in the repo); opencode.json
+# references them with OpenCode's {env:VAR} substitution.
+opencode_github_mcp_enable: true
+opencode_github_mcp_url: 'https://api.githubcopilot.com/mcp/'
+opencode_github_mcp_oauth: false
+opencode_github_bot_token_env: OPENCODE_BOT_TOKEN
+opencode_github_human_token_env: HUMAN_TOKEN
+
+# OpenCode's released binary sets autoloadDotenv: false; {env:VAR} reads
+# process.env only, so the shell rc must export the local .env file.
+opencode_env_file: '{{ opencode_config_dir }}/.env'
+opencode_env_shell_rc: '{{ ansible_env.HOME }}/.zshrc'
+opencode_env_shell_source_enable: true
+
 # OpenTmux configuration
 opencode_opentmux_package: opentmux
 opencode_opentmux_tmux_tpm_enable: false
