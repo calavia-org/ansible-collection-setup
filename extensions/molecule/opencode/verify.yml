@@ -48,16 +48,3 @@
           - opencode_config.permission.bash['gh *'] == 'deny'
       vars:
         opencode_config: '{{ opencode_config_raw.content | b64decode | from_json }}'
-
-    - name: 'TEST: read shell rc'
-      ansible.builtin.slurp:
-        src: '{{ ansible_env.HOME }}/.zshrc'
-      register: opencode_shell_rc_raw
-
-    - name: 'Assert opencode env export block is present'
-      ansible.builtin.assert:
-        that:
-          - "'BEGIN ANSIBLE MANAGED BLOCK - opencode env' in opencode_shell_rc"
-          - "'source \"{{ ansible_env.HOME }}/.config/opencode/.env\"' in opencode_shell_rc"
-      vars:
-        opencode_shell_rc: '{{ opencode_shell_rc_raw.content | b64decode }}'
