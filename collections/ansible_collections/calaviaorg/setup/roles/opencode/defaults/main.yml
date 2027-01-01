@@ -1,6 +1,8 @@
 ---
 opencode_installer: binary
-opencode_version: ''
+# OpenCode 2 loads oh-my-openagent as a notice-only plugin (no agents/tools/hooks);
+# pin 1.19.6 to keep the full OmO plugin functional.
+opencode_version: '1.19.6'
 opencode_privilege_escalation: true
 opencode_os_pkgs:
   - opencode
@@ -8,11 +10,27 @@ opencode_os_pkgs:
 # Plugin toggles — explicit enable/disable per plugin
 opencode_engram_enable: true
 opencode_opentmux_enable: false
+opencode_omo_plugin_enable: true
+opencode_omo_plugin: 'oh-my-openagent@latest'
 
 # Engram configuration
 opencode_engram_mcp_command: ["engram", "mcp", "--tools=agent"]
 opencode_engram_mcp_enabled: true
 opencode_engram_mcp_type: local
+
+# Token values stay in opencode_env_file (never in the repo); opencode.json
+# references them with OpenCode's {env:VAR} substitution.
+opencode_github_mcp_enable: true
+opencode_github_mcp_url: 'https://api.githubcopilot.com/mcp/'
+opencode_github_mcp_oauth: false
+opencode_github_bot_token_env: OPENCODE_BOT_TOKEN
+opencode_github_human_token_env: HUMAN_TOKEN
+
+# OpenCode's released binary sets autoloadDotenv: false; {env:VAR} reads
+# process.env only, so the shell rc must export the local .env file.
+opencode_env_file: '{{ opencode_config_dir }}/.env'
+opencode_env_shell_rc: '{{ ansible_env.HOME }}/.zshrc'
+opencode_env_shell_source_enable: true
 
 # OpenTmux configuration
 opencode_opentmux_package: opentmux
@@ -20,3 +38,7 @@ opencode_opentmux_tmux_tpm_enable: false
 
 opencode_config_dir: '{{ ansible_env.HOME }}/.config/opencode'
 opencode_skip_configure: false
+
+# CLI/TUI-specific configuration
+opencode_cli_config: {}
+opencode_tui_config: {}

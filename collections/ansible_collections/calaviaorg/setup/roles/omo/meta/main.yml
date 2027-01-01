@@ -1,0 +1,20 @@
+---
+galaxy_info:
+  author: 'Jorge Calavia'
+  description: 'Role to configure Oh-My-OpenAgent (OMO) across coding agents'
+  company: 'Calavia Org'
+  license: 'GPL-3.0-only'
+  min_ansible_version: '2.19'
+  platforms:
+    - name: Ubuntu
+      versions:
+        - focal
+    - name: Debian
+      versions:
+        - bookworm
+  galaxy_tags:
+    - dev
+    - opencode
+    - ai
+    - omo
+dependencies: []

@@ -1,0 +1,26 @@
+---
+dependency:
+  name: galaxy
+  options:
+    requirements-file: requirements.yml
+driver:
+  name: docker
+platforms:
+  - name: instance
+    image: "geerlingguy/docker-debian12-ansible:latest"
+    pre_build_image: true
+provisioner:
+  name: ansible
+  config_options:
+    defaults:
+      interpreter_python: auto_silent
+  env:
+    MOLECULE_PROJECT_DIRECTORY: "extensions/molecule/omo"
+  inventory:
+    group_vars:
+      all:
+        omo_skip_configure: false
+        omo_sync_payload: false
+        omo_sync_governance: false
+verifier:
+  name: ansible

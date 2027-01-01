@@ -1,0 +1,4 @@
+{{ omo_existing_settings | combine({
+  'modelThinkingLevels': omo_thinking_levels,
+  'modelLastOnThinkingLevels': omo_last_on_thinking_levels
+}) | to_json(indent=2, sort_keys=False) }}

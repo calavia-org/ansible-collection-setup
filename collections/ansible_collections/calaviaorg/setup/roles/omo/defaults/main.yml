@@ -1,0 +1,201 @@
+---
+# Oh-My-OpenAgent (OMO) runtime configuration
+
+omo_config_dir: '{{ ansible_env.HOME }}/.omo'
+
+# Providers disabled globally. Already filtered from the fallback chains below,
+# so no dead hops remain in the delegation lists.
+omo_disabled_providers:
+  - github-copilot
+
+# Reasoning-level hints rendered into agent/settings.json
+omo_thinking_levels:
+  'opencode-go/minimax-m3': low
+omo_last_on_thinking_levels:
+  'opencode-go/minimax-m3': low
+
+# Shared agent-context git payload (cross-harness commands, skills, agents)
+omo_payload_repo: 'https://github.com/calavia-org/agent-context.git'
+omo_payload_version: main
+omo_payload_cache_dir: '{{ ansible_env.HOME }}/.cache/agent-context'
+omo_sync_payload: true
+omo_payload_subdirs:
+  - commands
+  - skills
+  - agents
+
+# Fan-out destinations. Each entry maps payload content into a harness config
+# directory. `path` is required; the optional `subdir` restricts the sync to a
+# single payload subdir and copies its contents directly into `path` (flat).
+# Without `subdir`, all payload subdirs are copied under `path/<name>/`.
+#
+# This is how org-wide content — including SKILLS and commands — is deployed to
+# every machine: agent-context is the single source, the omo role fans each
+# subdir into the harness's native config location. Add one entry per harness.
+omo_context_targets:
+  - path: '{{ ansible_env.HOME }}/.config/opencode/skills'
+    subdir: skills
+  - path: '{{ ansible_env.HOME }}/.config/opencode/command'
+    subdir: commands
+  - path: '{{ ansible_env.HOME }}/.config/opencode/agent'
+    subdir: agents
+
+omo_skip_configure: false
+
+# OMO CLI binary used by the reload handler (overridable, e.g. ~/.local/bin/omo)
+omo_bin: omo
+
+# Organization-wide governance rules (AGENTS.md). Developed in org-standards,
+# deployed here to the neutral config home, then symlinked into each harness's
+# native global rules file so every harness auto-loads the rules on every
+# session — no relative ../AGENTS.md paths.
+omo_governance_repo: 'https://github.com/calavia-org/org-standards.git'
+omo_governance_version: main
+omo_governance_cache_dir: '{{ ansible_env.HOME }}/.cache/org-standards'
+omo_governance_config_dir: '{{ ansible_env.HOME }}/.config/calavia-org'
+omo_sync_governance: true
+
+# Each entry is a symlink target for the canonical AGENTS.md, keyed by harness.
+# The path is relative to $HOME; the role ensures the parent dir exists and
+# symlinks it to omo_governance_config_dir/AGENTS.md.
+omo_governance_targets:
+  opencode: '.config/opencode/AGENTS.md'
+  claude: '.claude/CLAUDE.md'
+  codex: '.codex/AGENTS.md'
+
+# Delegation fallback chains rendered into omo.jsonc. `github-copilot/*` entries
+# are intentionally absent: `omo_disabled_providers` already filters them and a
+# dead hop would waste a retry slot.
+# Policy: Opencode Go (`opencode-go/*`) primary, Opencode free tier fallbacks
+# (`opencode/gpt-5-nano`, then `opencode/big-pickle` as universal last resort).
+omo_agent_fallbacks:
+  sisyphus:
+    model: opencode-go/muse-spark-1.3-contributor
+    variant: low
+    fallback_models:
+      - model: opencode/gpt-5-nano
+      - model: opencode/big-pickle
+  hephaestus:
+    model: opencode-go/deepseek-v4-pro
+    variant: medium
+    fallback_models:
+      - model: opencode/gpt-5-nano
+      - model: opencode/big-pickle
+  oracle:
+    model: opencode-go/muse-spark-1.3-contributor
+    variant: xhigh
+    fallback_models:
+      - model: opencode/gpt-5-nano
+      - model: opencode/big-pickle
+  librarian:
+    model: opencode-go/muse-spark-1.3-contributor
+    fallback_models:
+      - model: opencode/gpt-5-nano
+      - model: opencode/big-pickle
+  explore:
+    model: opencode-go/muse-spark-1.3-contributor
+    fallback_models:
+      - model: opencode/gpt-5-nano
+      - model: opencode/big-pickle
+  multimodal-looker:
+    model: opencode-go/muse-spark-1.3-contributor
+    variant: low
+    fallback_models:
+      - model: opencode/gpt-5-nano
+        variant: low
+      - model: opencode/big-pickle
+  prometheus:
+    model: opencode-go/muse-spark-1.3-contributor
+    variant: high
+    fallback_models:
+      - model: opencode/gpt-5-nano
+        variant: high
+      - model: opencode/big-pickle
+  metis:
+    model: opencode-go/muse-spark-1.3-contributor
+    variant: high
+    fallback_models:
+      - model: opencode/gpt-5-nano
+        variant: high
+      - model: opencode/big-pickle
+  momus:
+    model: opencode-go/muse-spark-1.3-contributor
+    variant: high
+    fallback_models:
+      - model: opencode/gpt-5-nano
+      - model: opencode/big-pickle
+  atlas:
+    model: opencode-go/kimi-k3
+    fallback_models:
+      - model: opencode/gpt-5-nano
+      - model: opencode/big-pickle
+  sisyphus-junior:
+    model: opencode-go/kimi-k3
+    fallback_models:
+      - model: opencode/gpt-5-nano
+      - model: opencode/big-pickle
+
+omo_category_fallbacks:
+  visual-engineering:
+    model: opencode-go/muse-spark-1.3-contributor
+    variant: high
+    fallback_models:
+      - model: opencode/gpt-5-nano
+        variant: high
+      - model: opencode/big-pickle
+  ultrabrain:
+    model: opencode-go/kimi-k3
+    variant: max
+    fallback_models:
+      - model: opencode/gpt-5-nano
+        variant: max
+      - model: opencode/big-pickle
+  deep-low:
+    model: opencode-go/deepseek-v4-pro
+    variant: medium
+    fallback_models:
+      - model: opencode/gpt-5-nano
+        variant: medium
+      - model: opencode/big-pickle
+  deep-high:
+    model: opencode-go/kimi-k3
+    variant: high
+    fallback_models:
+      - model: opencode/gpt-5-nano
+        variant: high
+      - model: opencode/big-pickle
+  artistry:
+    model: opencode-go/kimi-k3
+    variant: high
+    fallback_models:
+      - model: opencode/gpt-5-nano
+        variant: high
+      - model: opencode/big-pickle
+  quick:
+    model: opencode-go/muse-spark-1.3-contributor
+    variant: high
+    fallback_models:
+      - model: opencode/gpt-5-nano
+        variant: high
+      - model: opencode/big-pickle
+  unspecified-low:
+    model: opencode-go/muse-spark-1.3-contributor
+    variant: medium
+    fallback_models:
+      - model: opencode/gpt-5-nano
+        variant: medium
+      - model: opencode/big-pickle
+  unspecified-high:
+    model: opencode-go/deepseek-v4-pro
+    variant: medium
+    fallback_models:
+      - model: opencode/gpt-5-nano
+        variant: medium
+      - model: opencode/big-pickle
+  writing:
+    model: opencode-go/muse-spark-1.3-contributor
+    variant: low
+    fallback_models:
+      - model: opencode/gpt-5-nano
+        variant: low
+      - model: opencode/big-pickle

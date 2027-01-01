@@ -1,0 +1,5 @@
+---
+- name: 'Reload OMO config'
+  ansible.builtin.command: '{{ omo_bin }} host ensure'
+  changed_when: false
+  failed_when: false
