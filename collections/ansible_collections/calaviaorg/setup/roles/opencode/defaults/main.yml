@@ -1,6 +1,8 @@
 ---
 opencode_installer: binary
-opencode_version: ''
+# OpenCode 2 loads oh-my-openagent as a notice-only plugin (no agents/tools/hooks);
+# pin 1.19.6 to keep the full OmO plugin functional.
+opencode_version: '1.19.6'
 opencode_privilege_escalation: true
 opencode_os_pkgs:
   - opencode
