@@ -17,9 +17,9 @@
       changed_when: false
       register: opencode_ver
 
-    - name: 'Assert opencode version non-empty'
+    - name: 'Assert pinned opencode version'
       ansible.builtin.assert:
-        that: opencode_ver.stdout | length > 0
+        that: opencode_ver.stdout | trim == '1.19.6'
 
     - name: 'TEST: opencode runs in pure mode'
       ansible.builtin.command: opencode --pure --version

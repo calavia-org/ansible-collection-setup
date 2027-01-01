@@ -15,7 +15,7 @@ Install and configure [OpenCode](https://opencode.ai) with plugin support.
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `opencode_installer` | `binary` | Installation method: `binary`, `pkg`, or `brew` |
-| `opencode_version` | `''` | Specific version to install (binary installer only) |
+| `opencode_version` | `1.19.6` | Specific version to install (binary installer only); pinned for OMO plugin compatibility |
 | `opencode_privilege_escalation` | `true` | Use `become` for package installation |
 | `opencode_os_pkgs` | `[opencode]` | OS packages to install |
 
@@ -56,7 +56,7 @@ When `opencode_github_mcp_enable` is `true`, the role configures `github_bot` an
 | `opencode_github_bot_token_env` | `OPENCODE_BOT_TOKEN` | Env var name for the bot token |
 | `opencode_github_human_token_env` | `HUMAN_TOKEN` | Env var name for the human token |
 
-Token values are read from OpenCode's own process environment via `{env:VAR}` substitution; this role does not modify shell rc files or store secrets.
+Token values are read from OpenCode's own process environment via `{env:VAR}` substitution; this role does not modify shell rc files or store secrets. OpenCode 2 loads `oh-my-openagent` as a notice-only plugin, so `opencode_version` is pinned to `1.19.6`.
 
 ### OpenTmux Configuration
 
